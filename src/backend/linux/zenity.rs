@@ -50,7 +50,13 @@ fn add_filters(command: &mut Command, filters: &[Filter]) {
         let extensions: Vec<_> = f
             .extensions
             .iter()
-            .map(|ext| format!("*.{}", ext))
+            .map(|ext| {
+                if ext == "*" || ext.is_empty() {
+                    "*".to_owned()
+                } else {
+                    format!("*.{}", ext)
+                }
+            })
             .collect();
 
         command.arg(format!("{} | {}", f.name, extensions.join(" ")));
