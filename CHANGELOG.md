@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `FileDialog::set_default_extension` and `AsyncFileDialog::set_default_extension`: the extension that a save dialog adds to a name typed without one, before it asks about replacing an existing file. Supported on Windows.
+
 ## 0.17.2
 
 - Lower MSRV back to 1.88 by @PolyMeilex in https://github.com/PolyMeilex/rfd/pull/303

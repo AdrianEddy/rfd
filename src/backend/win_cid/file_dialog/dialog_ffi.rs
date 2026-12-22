@@ -262,6 +262,17 @@ impl IDialog {
         Ok(())
     }
 
+    fn set_default_extension(&self, extension: &Option<String>) -> Result<()> {
+        if let Some(extension) = extension {
+            let wide_extension = str_to_vec_u16(extension);
+
+            unsafe {
+                self.0.set_default_extension(&wide_extension)?;
+            }
+        }
+        Ok(())
+    }
+
     fn set_title(&self, title: &Option<String>) -> Result<()> {
         if let Some(title) = title {
             let wide_title = str_to_vec_u16(title);
@@ -302,6 +313,8 @@ impl IDialog {
         let dialog = IDialog::new_save_dialog(opt)?;
 
         dialog.add_filters(&opt.filters)?;
+        // After the filters, which set the first one's extension
+        dialog.set_default_extension(&opt.default_extension)?;
         dialog.set_path(&opt.starting_directory)?;
         dialog.set_file_name(&opt.file_name)?;
         dialog.set_title(&opt.title)?;

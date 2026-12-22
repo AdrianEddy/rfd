@@ -21,6 +21,8 @@ pub struct FileDialog {
     pub(crate) filters: Vec<Filter>,
     pub(crate) starting_directory: Option<PathBuf>,
     pub(crate) file_name: Option<String>,
+    #[allow(dead_code)]
+    pub(crate) default_extension: Option<String>,
     pub(crate) title: Option<String>,
     pub(crate) parent: Option<RawWindowHandle>,
     pub(crate) parent_display: Option<RawDisplayHandle>,
@@ -76,6 +78,14 @@ impl FileDialog {
     ///  * Mac
     pub fn set_file_name(mut self, file_name: impl Into<String>) -> Self {
         self.file_name = Some(file_name.into());
+        self
+    }
+
+    /// Set the extension that `save_file` adds to a name typed without one, before the dialog asks
+    /// about replacing an existing file. Given without the leading dot. Supported platforms:
+    ///  * Windows (if the selected filter has an extension, that one is added instead)
+    pub fn set_default_extension(mut self, extension: impl Into<String>) -> Self {
+        self.default_extension = Some(extension.into());
         self
     }
 
@@ -220,6 +230,14 @@ impl AsyncFileDialog {
     ///  * WASM32 (otherwise defaults to a random string with no extension)
     pub fn set_file_name(mut self, file_name: impl Into<String>) -> Self {
         self.file_dialog = self.file_dialog.set_file_name(file_name);
+        self
+    }
+
+    /// Set the extension that `save_file` adds to a name typed without one, before the dialog asks
+    /// about replacing an existing file. Given without the leading dot. Supported platforms:
+    ///  * Windows (if the selected filter has an extension, that one is added instead)
+    pub fn set_default_extension(mut self, extension: impl Into<String>) -> Self {
+        self.file_dialog = self.file_dialog.set_default_extension(extension);
         self
     }
 
