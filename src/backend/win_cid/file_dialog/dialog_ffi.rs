@@ -175,6 +175,13 @@ impl IDialog {
     fn add_filters(&self, filters: &[crate::file_dialog::Filter]) -> Result<()> {
         if let Some(first_filter) = filters.first() {
             if let Some(first_extension) = first_filter.extensions.first() {
+                // "*" is every file, not an extension. Set an empty one rather than none:
+                // the dialog only follows the filter that the user selects if one was set
+                let first_extension = if first_extension == "*" {
+                    ""
+                } else {
+                    first_extension
+                };
                 let extension = str_to_vec_u16(first_extension);
                 unsafe { self.0.set_default_extension(&extension)? }
             }

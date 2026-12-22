@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Add `FileDialog::set_default_extension` and `AsyncFileDialog::set_default_extension`: the extension that a save dialog adds to a name typed without one, before it asks about replacing an existing file. Supported on Windows.
+- Fix save dialogs whose first filter is `*` on Windows: a name typed without an extension couldn't be saved, or the dialog asked about replacing another file.
 
 ## 0.17.2
 
