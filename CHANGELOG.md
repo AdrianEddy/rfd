@@ -5,6 +5,7 @@
 - Add `FileDialog::set_default_extension` and `AsyncFileDialog::set_default_extension`: the extension that a save dialog adds to a name typed without one, before it asks about replacing an existing file. Supported on Windows.
 - Fix save dialogs whose first filter is `*` on Windows: a name typed without an extension couldn't be saved, or the dialog asked about replacing another file.
 - Support files without an extension in GTK3 and zenity filters, as the XDG portal backend does since #215. A match-all filter (`"*"`) or an empty one (`""`) now uses the glob `"*"`, not `"*.*"` or `"*."`, so a filter such as "All files" matches a name with no dot, like `README`.
+- Fix a crash on Windows shortly after a file or folder dialog has closed, most often in a folder of large pictures whose thumbnails are still being made. `explorerframe.dll` now stays loaded after the first dialog.
 
 ## 0.17.2
 

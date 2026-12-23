@@ -9,7 +9,10 @@ use crate::FileDialog;
 use windows_sys::{
     core::GUID,
     Win32::{
-        System::Com::{CoCreateInstance, CLSCTX_INPROC_SERVER},
+        System::{
+            Com::{CoCreateInstance, CLSCTX_INPROC_SERVER},
+            LibraryLoader::{GetModuleHandleExW, GET_MODULE_HANDLE_EX_FLAG_PIN},
+        },
         UI::Shell::{
             FileOpenDialog, FileSaveDialog, SHCreateItemFromParsingName, FOS_ALLOWMULTISELECT,
             FOS_PICKFOLDERS,
@@ -24,6 +27,22 @@ use raw_window_handle::RawWindowHandle;
 enum DialogInner {
     Open(IFileOpenDialog),
     Save(IFileDialog),
+}
+
+/// Keeps `explorerframe.dll` loaded until the process ends, once a dialog has loaded it.
+///
+/// `CoUninitialize` would unload it as soon as the dialog has closed. The shell's worker threads may
+/// still be finishing thumbnails of the dialog's folder then, and as each one ends they read a string
+/// in that DLL: an access violation, some milliseconds after the dialog has returned.
+fn keep_explorer_frame_loaded() {
+    // Fails if the DLL isn't loaded. Then there is nothing to keep.
+    unsafe {
+        GetModuleHandleExW(
+            GET_MODULE_HANDLE_EX_FLAG_PIN,
+            windows_sys::w!("explorerframe.dll"),
+            &mut std::ptr::null_mut(),
+        );
+    }
 }
 
 impl DialogInner {
@@ -114,7 +133,9 @@ impl DialogInner {
     #[inline]
     unsafe fn show(&self, parent: Option<HWND>) -> Result<()> {
         let (d, v) = self.fd();
-        wrap_err((v.base.Show)(d, parent.unwrap_or(std::ptr::null_mut())))
+        let res = wrap_err((v.base.Show)(d, parent.unwrap_or(std::ptr::null_mut())));
+        keep_explorer_frame_loaded();
+        res
     }
 
     #[inline]
